@@ -45,6 +45,7 @@ const today = () => new Date().toISOString().slice(0, 10)
 const seedReviews: Review[] = []
 
 function App() {
+  const [intro, setIntro] = useState(true)
   const [page, setPage] = useState<Page>('Overview')
   const [trades, setTrades] = useState<Trade[]>(() => {
     try { return JSON.parse(localStorage.getItem('edge-trades-v1') || '[]') as Trade[] } catch { return [] }
@@ -59,6 +60,7 @@ function App() {
   const [period, setPeriod] = useState('All time')
   const [toast, setToast] = useState('')
 
+  useEffect(() => { const timer = window.setTimeout(() => setIntro(false), 2800); return () => window.clearTimeout(timer) }, [])
   useEffect(() => { localStorage.setItem('edge-trades-v1', JSON.stringify(trades)) }, [trades])
   useEffect(() => { localStorage.setItem('edge-reviews-v1', JSON.stringify(reviews)) }, [reviews])
 
@@ -88,6 +90,19 @@ function App() {
   }
 
   return (
+    <>
+      {intro && <div className="intro-screen" role="status" aria-label="Welcome to EDGE">
+        <div className="intro-grain" />
+        <div className="intro-content">
+          <div className="intro-mark">E<span>.</span></div>
+          <div className="intro-rule" />
+          <p className="intro-kicker">TRADING PERFORMANCE INTELLIGENCE</p>
+          <h1>WELCOME TO <span>EDGE</span></h1>
+          <p className="intro-tagline">Find your edge. <em>Forge</em> your edge.</p>
+          <div className="intro-loader"><i /></div>
+        </div>
+        <span className="intro-index">EST. ON DISCIPLINE — BUILT ON DATA</span>
+      </div>}
     <div className="app-shell">
       <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
         <div className="brand-lockup"><div className="brand-mark">E<span>.</span></div><div><div className="brand-name">EDGE</div><div className="brand-caption">TRADING INTELLIGENCE</div></div><button className="icon-btn close-nav" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={17}/></button></div>
@@ -118,6 +133,7 @@ function App() {
       {modal && <TradeModal initial={editing} onClose={() => { setModal(false); setEditing(null) }} onSave={saveTrade}/>}
       {toast && <div className="toast"><Check size={15}/>{toast}</div>}
     </div>
+    </>
   )
 }
 
