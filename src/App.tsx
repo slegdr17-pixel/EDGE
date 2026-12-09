@@ -59,6 +59,19 @@ function App() {
   const [query, setQuery] = useState('')
   const [period, setPeriod] = useState('All time')
   const [toast, setToast] = useState('')
+  const [background, setBackground] = useState(() => localStorage.getItem('edge-background-v1') || 'obsidian')
+  const [backgroundPanel, setBackgroundPanel] = useState(false)
+  const backgroundPresets = [
+    { id: 'obsidian', label: 'Obsidian', value: 'radial-gradient(ellipse at 80% 0%, #191014 0%, transparent 42%), #050506' },
+    { id: 'noir', label: 'Noir', value: 'linear-gradient(135deg,#090b10,#11151b 55%,#09090b)' },
+    { id: 'graphite', label: 'Graphite', value: 'radial-gradient(ellipse at 15% 10%,#202126 0%,transparent 48%),#09090b' },
+    { id: 'wine', label: 'After hours', value: 'radial-gradient(ellipse at 75% 5%,#301319 0%,transparent 50%),#080607' },
+  ]
+  const applyBackground = (id: string, value?: string) => {
+    setBackground(id); localStorage.setItem('edge-background-v1', id)
+    document.documentElement.style.setProperty('--wallpaper', value || backgroundPresets.find(p => p.id === id)?.value || backgroundPresets[0].value)
+  }
+  useEffect(() => { const custom=localStorage.getItem('edge-background-image-v1'); if(background==='custom' && custom) document.documentElement.style.setProperty('--wallpaper',`linear-gradient(#05050699,#050506bb),url("${custom}") center/cover fixed`); else applyBackground(background) }, [])
 
   useEffect(() => { const timer = window.setTimeout(() => setIntro(false), 2800); return () => window.clearTimeout(timer) }, [])
   useEffect(() => { localStorage.setItem('edge-trades-v1', JSON.stringify(trades)) }, [trades])
@@ -114,7 +127,13 @@ function App() {
       </aside>
       {mobileNav && <button className="mobile-scrim" onClick={() => setMobileNav(false)} aria-label="Close menu"/>}
       <main className="main-area">
-        <header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={19}/></button><div className="breadcrumb">EDGE <ChevronRight size={13}/> <span>{page}</span></div></div><div className="topbar-actions"><div className="privacy-pill"><span className="status-dot"/> PRIVATE WORKSPACE</div><button className="icon-btn" onClick={exportData} aria-label="Export data"><Download size={17}/></button><button className="avatar-small" title="Personal workspace">S</button></div></header>
+        <header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={19}/></button><div className="breadcrumb">EDGE <ChevronRight size={13}/> <span>{page}</span></div></div><div className="topbar-actions"><button className="icon-btn background-trigger" onClick={() => setBackgroundPanel(v => !v)} title="Customize workspace background" aria-label="Customize background"><SlidersHorizontal size={16}/></button><div className="privacy-pill"><span className="status-dot"/> PRIVATE WORKSPACE</div><button className="icon-btn" onClick={exportData} aria-label="Export data"><Download size={17}/></button><button className="avatar-small" title="Personal workspace">S</button></div></header>
+        {backgroundPanel && <div className="background-popover">
+          <div className="background-popover-head"><div><strong>Workspace mood</strong><span>Make the desk yours</span></div><button className="icon-btn" onClick={() => setBackgroundPanel(false)} aria-label="Close background settings"><X size={15}/></button></div>
+          <div className="wallpaper-grid">{backgroundPresets.map(p => <button key={p.id} className={`wallpaper-swatch ${background === p.id ? 'selected' : ''}`} style={{background:p.value}} onClick={() => applyBackground(p.id)}><span>{p.label}</span></button>)}</div>
+          <label className="wallpaper-upload">＋ Upload your own image<input type="file" accept="image/*" onChange={e => { const file=e.target.files?.[0]; if(file){const reader=new FileReader();reader.onload=()=>{const value=String(reader.result);localStorage.setItem('edge-background-image-v1',value);setBackground('custom');localStorage.setItem('edge-background-v1','custom');document.documentElement.style.setProperty('--wallpaper',`linear-gradient(#05050699,#050506bb),url("${value}") center/cover fixed`)};reader.readAsDataURL(file)} }} /></label>
+          <p>Backgrounds are saved on this device. Use a subtle image for clear chart and P&amp;L contrast.</p>
+        </div>}
         <div className="page-content">
           {page === 'Overview' && <Overview trades={filtered} stats={stats} period={period} setPeriod={setPeriod} onAdd={() => { setEditing(null); setModal(true) }} onNavigate={setPage}/>}
           {page === 'Trade Journal' && <Journal trades={filtered} query={query} setQuery={setQuery} onAdd={() => { setEditing(null); setModal(true) }} onEdit={t => { setEditing(t); setModal(true) }} onDelete={removeTrade}/>}
@@ -147,16 +166,16 @@ function Overview({ trades, stats, period, setPeriod, onAdd, onNavigate }: { tra
   const recent = trades.slice(0, 5)
   const chart = trades.slice().reverse().reduce<number[]>((arr, t) => [...arr, (arr[arr.length - 1] || 0) + t.pnl], [])
   return <>
-    <PageHeading eyebrow="YOUR TRADING DESK / 01" title="Command Center" desc="A clear view of your decisions, execution and performance." action={<button className="button-primary" onClick={onAdd}><Plus size={16}/> Log a trade</button>}/>
+    <PageHeading eyebrow="EDGE / PERFORMANCE DESK" title="Command Center" desc="Performance is the proof. Every number comes from your journal." action={<button className="button-primary" onClick={onAdd}><Plus size={16}/> Log a trade</button>}/>
     <div className="overview-toolbar"><div className="live-label"><span className="status-dot"/> JOURNAL CONNECTED</div><div className="select-wrap"><CalendarDays size={14}/><select value={period} onChange={e => setPeriod(e.target.value)}><option>All time</option><option>30 days</option><option>7 days</option></select><ChevronDown size={13}/></div></div>
-    <div className="stats-grid">
+    <div className="stats-grid performance-stats">
       <StatCard label="Net P&L" value={money(stats.pnl)} change={stats.count ? (stats.pnl >= 0 ? 'Positive' : 'Negative') : '—'} tone={stats.pnl >= 0 ? 'positive' : 'negative'} icon={Wallet} foot="Recorded trades"/>
       <StatCard label="Win rate" value={stats.count ? `${stats.winRate.toFixed(1)}%` : '—'} change={stats.count ? `${trades.filter(t => t.pnl > 0).length} winners` : '—'} icon={Target} tone="neutral" foot={`${stats.count} total trades`}/>
       <StatCard label="Average R" value={stats.count ? `${stats.avgR >= 0 ? '+' : ''}${stats.avgR.toFixed(2)}R` : '—'} change={stats.count ? 'Risk-normalised' : '—'} icon={Gauge} tone="neutral" foot="Per recorded trade"/>
       <StatCard label="Expectancy" value={stats.count ? money(stats.expectancy) : '—'} change={stats.count ? 'Per trade' : '—'} icon={Activity} tone="neutral" foot="Average net outcome"/>
     </div>
     <div className="content-grid overview-grid">
-      <section className="panel performance-panel"><div className="panel-header"><div><div className="panel-title">Equity progression</div><div className="panel-subtitle">Cumulative realised P&L from your journal</div></div><span className="panel-tag">ACTUAL DATA</span></div>
+      <section className="panel performance-panel"><div className="panel-header"><div><div className="panel-title">Your equity curve</div><div className="panel-subtitle">Realised P&amp;L · cumulative performance</div></div><span className="panel-tag">ACTUAL DATA</span></div>
         {chart.length > 1 ? <EquityChart values={chart}/> : <EmptyChart onAction={onAdd}/>}
         <div className="chart-legend"><span><i className="legend-line"/> Cumulative P&L</span><span>{trades.length} recorded {trades.length === 1 ? 'trade' : 'trades'}</span></div>
       </section>
