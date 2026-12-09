@@ -31,3 +31,30 @@ body{background:#050506}
 @keyframes intro-load{from{transform:translateX(-110%)}to{transform:translateX(300%)}}
 @keyframes intro-fade-out{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.intro-screen,.intro-screen:before,.intro-screen:after,.intro-content,.intro-rule,.intro-loader i{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+/* Performance-first trader desk + customizable moodboard wallpaper */
+:root{--wallpaper:radial-gradient(ellipse at 80% 0%,#191014 0%,transparent 42%),#050506}
+body,.app-shell{background:var(--wallpaper)!important;background-attachment:fixed!important}
+.main-area{background:transparent}
+.page-content{background:transparent}
+.topbar{background:rgba(5,5,6,.82);backdrop-filter:blur(18px)}
+.stats-grid.performance-stats .stat-card:first-child{position:relative;overflow:hidden;background:linear-gradient(135deg,#170d10,#0c0b0d 70%);border-color:#48242b;min-height:142px}
+.stats-grid.performance-stats .stat-card:first-child:after{content:"";position:absolute;width:130px;height:130px;border:1px solid #c0445024;border-radius:50%;right:-42px;top:-54px;box-shadow:0 0 0 18px #c0445008,0 0 0 38px #c0445005}
+.stats-grid.performance-stats .stat-card:first-child .stat-value{font-size:clamp(27px,3vw,36px);letter-spacing:-1.7px;color:#f4eff0}
+.stats-grid.performance-stats .stat-card:first-child .stat-icon{color:#d75a65;background:#35171d}
+.performance-panel{background:linear-gradient(145deg,#0c0b0d,#09090b);border-color:#262024}
+.panel-title{letter-spacing:-.2px}
+.background-popover{position:fixed;z-index:40;right:24px;top:70px;width:min(340px,calc(100vw - 28px));padding:16px;background:#101013;border:1px solid #343036;border-radius:10px;box-shadow:0 24px 70px #000c;animation:pop-in .18s ease-out}
+.background-popover-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.background-popover-head>div{display:flex;flex-direction:column;gap:4px}
+.background-popover-head strong{font:600 13px Manrope;color:#f0edef}
+.background-popover-head span,.background-popover p{font-size:10px;color:#85818a}
+.wallpaper-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wallpaper-swatch{height:76px;border:1px solid #343036;border-radius:7px;display:flex;align-items:flex-end;padding:8px;text-align:left;color:#f1edef;cursor:pointer;position:relative;overflow:hidden}
+.wallpaper-swatch span{font:9px 'DM Mono',monospace;letter-spacing:.5px;text-shadow:0 1px 5px #000}
+.wallpaper-swatch.selected{border:1px solid #d2525d;box-shadow:inset 0 0 0 1px #d2525d}
+.wallpaper-upload{display:flex;align-items:center;justify-content:center;margin-top:11px;padding:11px;border:1px dashed #514047;border-radius:6px;color:#d9c9cc;font-size:10px;cursor:pointer}
+.wallpaper-upload input{display:none}
+.background-popover p{line-height:1.5;margin:10px 1px 0}
+@keyframes pop-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.background-popover{right:12px;top:62px}.stats-grid.performance-stats .stat-card:first-child{min-height:112px}}
