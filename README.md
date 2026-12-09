@@ -43,6 +43,8 @@ npm run preview
 
 ## Deploy
 
+Cloudflare Pages project: `edge` — https://edge-38i.pages.dev
+
 Cloudflare Pages settings:
 
 - Build command: `npm run build`
