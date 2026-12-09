@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, BarChart3, Bell, BookOpen,
-  Brain, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
-  CircleHelp, Command, Download, FileText, Filter, Gauge, Layers3,
+  Activity, ArrowUpRight, BarChart3, BookOpen, Brain, CalendarDays, Check,
+  ChevronDown, ChevronRight, Command, Download, FileText, Gauge, Layers3,
   LayoutDashboard, LineChart, Menu, MoreHorizontal, Plus, Search,
-  Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Target, Trash2,
-  TrendingUp, Wallet, X, Zap
+  ShieldCheck, SlidersHorizontal, Sparkles, Target, Trash2, TrendingUp,
+  Wallet, X
 } from 'lucide-react'
 
 type Trade = {
@@ -121,7 +120,7 @@ function App() {
   )
 }
 
-function PageHeading({ eyebrow, title, desc, action }: { eyebrow: string; title: string; desc: string; action?: React.ReactNode }) {
+function PageHeading({ eyebrow, title, desc, action }: { eyebrow: string; title: string; desc: string; action?: ReactNode }) {
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{desc}</p></div>{action}</div>
 }
 function StatCard({ label, value, change, icon: Icon, tone = 'neutral', foot }: { label: string; value: string; change?: string; icon: typeof TrendingUp; tone?: string; foot: string }) {
@@ -216,7 +215,7 @@ function DailyReview({ reviews, setReviews }: { reviews: Review[]; setReviews: (
 }
 function TradeModal({ initial, onClose, onSave }: { initial: Trade|null; onClose:()=>void; onSave:(t:Trade)=>void }) {
   const [date,setDate]=useState(initial?.date||today()); const [instrument,setInstrument]=useState(initial?.instrument||''); const [direction,setDirection]=useState<'Long'|'Short'>(initial?.direction||'Long'); const [strategy,setStrategy]=useState(initial?.strategy||''); const [session,setSession]=useState(initial?.session||'New York'); const [pnl,setPnl]=useState(initial?String(initial.pnl):''); const [risk,setRisk]=useState(initial?String(initial.risk):''); const [before,setBefore]=useState(initial?.before||'Calm'); const [after,setAfter]=useState(initial?.after||'Calm'); const [setup,setSetup]=useState(initial?.setup||'Medium'); const [followedPlan,setFollowedPlan]=useState(initial?.followedPlan??true); const [notes,setNotes]=useState(initial?.notes||'')
-  const submit=(e:React.FormEvent)=>{e.preventDefault();if(!instrument.trim()||pnl===''||!Number.isFinite(Number(pnl)))return;onSave({id:initial?.id||crypto.randomUUID(),date,instrument:instrument.trim().toUpperCase(),direction,strategy:strategy.trim(),session,pnl:Number(pnl),risk:Math.max(0,Number(risk)||0),before,after,setup,followedPlan,notes})}
+  const submit=(e:FormEvent)=>{e.preventDefault();if(!instrument.trim()||pnl===''||!Number.isFinite(Number(pnl)))return;onSave({id:initial?.id||crypto.randomUUID(),date,instrument:instrument.trim().toUpperCase(),direction,strategy:strategy.trim(),session,pnl:Number(pnl),risk:Math.max(0,Number(risk)||0),before,after,setup,followedPlan,notes})}
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><form className="trade-modal" onSubmit={submit}><div className="modal-header"><div><div className="eyebrow">TRADE RECORD / {initial?'EDIT':'NEW ENTRY'}</div><h2>{initial?'Update trade':'Log a trade'}</h2><p>Capture the result and the decision behind it.</p></div><button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><X size={19}/></button></div><div className="form-grid"><label>TRADE DATE<input type="date" value={date} onChange={e=>setDate(e.target.value)} required/></label><label>INSTRUMENT<input value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="e.g. NAS100" required/></label><label>DIRECTION<select value={direction} onChange={e=>setDirection(e.target.value as 'Long'|'Short')}><option>Long</option><option>Short</option></select></label><label>SESSION<select value={session} onChange={e=>setSession(e.target.value)}><option>Asia</option><option>London</option><option>New York</option><option>Other</option></select></label><label>NET P&L (USD)<input type="number" step="0.01" value={pnl} onChange={e=>setPnl(e.target.value)} placeholder="e.g. 125.50" required/></label><label>RISK AMOUNT (USD)<input type="number" min="0" step="0.01" value={risk} onChange={e=>setRisk(e.target.value)} placeholder="e.g. 50"/></label><label className="full-field">STRATEGY / SETUP<input value={strategy} onChange={e=>setStrategy(e.target.value)} placeholder="e.g. NY AM FVG continuation"/></label><label>PRE-TRADE STATE<select value={before} onChange={e=>setBefore(e.target.value)}>{['Calm','Confident','Hesitant','Fearful','FOMO','Frustrated','Revenge','Overconfident'].map(x=><option key={x}>{x}</option>)}</select></label><label>POST-TRADE STATE<select value={after} onChange={e=>setAfter(e.target.value)}>{['Calm','Confident','Hesitant','Fearful','FOMO','Frustrated','Revenge','Overconfident'].map(x=><option key={x}>{x}</option>)}</select></label><label>SETUP QUALITY<select value={setup} onChange={e=>setSetup(e.target.value)}><option>High</option><option>Medium</option><option>Low</option></select></label><label className="check-field"><input type="checkbox" checked={followedPlan} onChange={e=>setFollowedPlan(e.target.checked)}/> Followed my trading plan</label><label className="full-field">DECISION NOTES<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Market context, confluences, entry reasoning, exit decision, mistakes or lessons..."/></label></div><div className="modal-footer"><span>Stored privately in this browser.</span><div><button type="button" className="button-quiet" onClick={onClose}>Cancel</button><button type="submit" className="button-primary"><Check size={15}/>{initial?'Save changes':'Save trade'}</button></div></div></form></div>
 }
 
