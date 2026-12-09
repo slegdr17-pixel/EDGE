@@ -23,7 +23,7 @@ type Trade = {
   notes: string
 }
 type Review = { date: string; plan: string; reflection: string; focus: string }
-// EDGE V1 — local-first trading performance workspace.
+// EDGE V1 — local-first trading performance and behavioural intelligence workspace.
 type Page = 'Overview' | 'Trade Journal' | 'Analytics' | 'Strategy Lab' | 'Backtesting Lab' | 'Execution Review' | 'Risk Command' | 'Psychology' | 'Discretion' | 'EDGE Intelligence' | 'Daily Review'
 
 const nav: { label: Page; icon: typeof LayoutDashboard; group: string }[] = [
